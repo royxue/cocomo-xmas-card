@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Christmas Card from COCOMO</title>
+<meta name="description" content="COCOMO wrote you a Christmas card. Tap to open it.">
+<!-- Personal cards: keep them out of search results. -->
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="COCOMO">
+<meta property="og:title" content="A Christmas Card from COCOMO">
+<meta property="og:description" content="COCOMO wrote you a Christmas card. Tap to open it.">
+<meta property="og:url" content="https://xmas.ludensai.com/">
+<meta property="og:image" content="https://xmas.ludensai.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d100b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;700&family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=flip19">
+</head>
+<body>
+<main id="frame">
+  <!-- Stage is 1536×1024 (3:2). Every PNG is a full-canvas layer registered at (0,0).
+       Layer order follows docs/rig-anchors-lookdev.json backToFront. The two mask PNGs are
+       never displayed: main.js uses their alpha to clip the snow canvases. -->
+  <div id="stage" data-ready="false" data-scene="cabin" data-state="play">
+
+    <!-- The inside of the cover and the pages already turned: the left-hand page, bare paper. -->
+    <div class="sheet" id="leaf-left" aria-hidden="true"></div>
+
+    <!-- Beats 3–4, the last page: the same doorway, door open. COCOMO offers the envelope
+         (waits for a tap), then waves beside the unfolded letter. This page never turns. -->
+    <div class="layer sheet" id="page-letter">
+    <div class="print">
+    <div class="layer scene" id="porch2">
+      <img class="layer" src="assets-lookdev/bg-door.webp?v=w1" alt="">
+      <canvas class="layer" id="snow-door2" width="1536" height="1024" aria-hidden="true"></canvas>
+      <div class="layer" id="ride-clip2">
+        <div class="layer cutout">
+        <img class="layer" src="assets-lookdev/shadow-chassis.webp?v=w1" alt="">
+        <img class="layer" src="assets-lookdev/chassis.webp?v=w1" alt="">
+        </div>
+      </div>
+      <img class="layer" src="assets-lookdev/shadow-knock.webp?v=w1" alt="">
+      <img class="layer cutout" id="door2" src="assets-lookdev/prop-door.webp?v=w1" alt="">
+      <!-- Standing character pivots at the floor (525,922). -->
+      <div class="layer cutout" id="f-char">
+        <img class="layer" id="f-pose-offer" src="assets-lookdev/char-offer-figure.webp?v=w1" alt="">
+        <!-- The wave figure, split so the raised arm can wave: the body with what the arm hid
+             painted in behind it, and the arm, turning about its base (387,582). -->
+        <div class="layer" id="f-pose-wave">
+          <img class="layer" src="assets-lookdev/char-wave-figure-body.webp?v=w1" alt="">
+          <img class="layer" id="f-arm" src="assets-lookdev/char-wave-figure-arm.webp?v=w1" alt="">
+        </div>
+      </div>
+    </div>
+
+      <!-- Covers the whole picture while the envelope is on offer: a tap anywhere opens it. -->
+      <button id="envelope-hit" type="button" data-i18n-label="hintEnvelope" tabindex="-1"></button>
+      <p id="hint" data-i18n="hintEnvelope"></p>
+      <p id="moilang-offer">
+        <span class="moilang-kana">ここも！</span>
+        <span class="moilang-tag">Moi Lang</span>
+      </p>
+
+      <!-- The letter from the envelope: a sheet folded in half. The top half lies flat; the
+           bottom half is folded up over it and swings down about the crease. main.js copies
+           .letter-body into .letter-face so each half shows its own part of the same writing. -->
+      <article id="card" aria-live="polite">
+        <div class="letter">
+          <div class="letter-half letter-top">
+            <div class="letter-body">
+              <p class="card-line card-to" hidden></p>
+              <h1 class="card-line card-title" data-i18n="cardTitle"></h1>
+              <p class="card-line" data-i18n="cardThanks"></p>
+              <p class="card-line" data-i18n="cardPromise"></p>
+              <p class="card-line card-sign" data-i18n="cardSign"></p>
+              <div class="moilang" lang="ja">
+                <img class="moilang-row" src="assets-lookdev/moilang/welcome-thanks-happy.svg?v=a2" alt="ここも！ りみ〜 ぽも！">
+                <p class="moilang-kana-line">ここも！　りみ〜　ぽも！</p>
+              </div>
+            </div>
+          </div>
+          <div class="letter-half letter-bottom" id="letter-flap" aria-hidden="true">
+            <div class="letter-face" id="letter-face"></div>
+            <div class="letter-backface" id="letter-backface"></div>
+          </div>
+        </div>
+        <p class="smallprint" id="smallprint">
+          <span data-i18n="moilangNote"></span>
+          <a class="moilang-link" href="https://ludensai.com/moilang/" target="_blank" rel="noopener noreferrer" data-i18n="moilangLink"></a>
+        </p>
+        <button id="btn-replay" type="button" data-i18n="replay"></button>
+      </article>
+    </div>
+    </div>
+
+    <div class="layer page-shade" id="letter-shade"></div>
+
+    <!-- Beats 2–3: seen from inside the doorway. Page 2: turns as COCOMO offers the envelope. -->
+    <div class="layer sheet page" id="page-porch">
+    <div class="print">
+    <div class="layer scene" id="porch">
+      <img class="layer" src="assets-lookdev/bg-door.webp?v=w1" alt="">
+      <canvas class="layer" id="snow-door" width="1536" height="1024" aria-hidden="true"></canvas>
+      <!-- Clipped at the inner edge of the right door post (x=1447) so the chassis arrives from behind it. -->
+      <div class="layer" id="ride-clip">
+      <div class="layer cutout" id="ride">
+        <img class="layer" src="assets-lookdev/shadow-chassis.webp?v=w1" alt="">
+        <img class="layer" src="assets-lookdev/chassis.webp?v=w1" alt="">
+        <img class="layer" id="rider" src="assets-lookdev/char-travel.webp?v=w1" alt="">
+      </div>
+      </div>
+      <img class="layer" id="k-shadow" src="assets-lookdev/shadow-knock.webp?v=w1" alt="">
+      <img class="layer cutout" id="door" src="assets-lookdev/prop-door.webp?v=w1" alt="">
+      <!-- Standing character pivots at the floor (525,922). -->
+      <div class="layer cutout" id="k-char">
+        <div class="layer" id="k-pose-held">
+        <img class="layer" src="assets-lookdev/char-knock-body.webp?v=w1" alt="">
+        <img class="layer" src="assets-lookdev/char-knock-cape.webp?v=w1" alt="">
+        <div class="layer" id="k-head">
+          <img class="layer" src="assets-lookdev/char-knock-head.webp?v=w1" alt="">
+          <img class="layer" src="assets-lookdev/char-knock-hat.webp?v=w1" alt="">
+          <img class="layer eyes-open" src="assets-lookdev/char-knock-eyes-open.webp?v=w1" alt="">
+          <img class="layer eyes-closed" src="assets-lookdev/char-knock-eyes-closed.webp?v=w1" alt="">
+        </div>
+        <img class="layer" id="envelope" src="assets-lookdev/prop-envelope-sealed.webp?v=w1" alt="">
+        <img class="layer" id="k-arm-envelope" src="assets-lookdev/char-knock-arm-envelope.webp?v=w1" alt="">
+        <img class="layer" id="k-arm-up" src="assets-lookdev/char-knock-arm-knock-up.webp?v=w1" alt="">
+        <img class="layer" id="k-arm-knock" src="assets-lookdev/char-knock-arm-knock.webp?v=w1" alt="">
+        <img class="layer" id="k-marks" src="assets-lookdev/fx-knock-marks.webp?v=w1" alt="">
+        <img class="layer" id="k-arms-offer" src="assets-lookdev/char-offer-arms.webp?v=w1" alt="">
+        </div>
+        <div class="layer" id="k-pose-offer">
+        <img class="layer" id="offer-figure" src="assets-lookdev/char-offer-figure.webp?v=w1" alt="">
+        </div>
+        <div class="layer" id="k-pose-wave">
+        <!-- never shown on this page: the wave happens on the last page (#f-pose-wave) -->
+        </div>
+      </div>
+    </div>
+    </div>
+      <div class="layer page-back"></div>
+      <div class="layer page-dim" id="porch-dim"></div>
+    </div>
+
+    <div class="layer page-shade" id="flip-shade"></div>
+
+    <!-- Beat 1: writing in the cabin. Page 1: sits above the doorway page and turns away
+         about the left edge (the spine) to reveal it. -->
+    <div class="layer sheet page" id="page-cabin">
+    <div class="print">
+    <div class="layer scene" id="cabin">
+      <img class="layer" src="assets-lookdev/bg-cabin.webp?v=w1" alt="">
+      <canvas class="snow" id="snow-window" width="618" height="718" aria-hidden="true"></canvas>
+      <img class="layer" id="glow" src="assets-lookdev/overlay-warm-glow.webp?v=w1" alt="">
+      <!-- fx-flame-01.png is left out of the cycle: it is painted in a different manner from
+           the other three (a translucent wash with the hearth's glow in it), so the fire
+           flickered between two looks. -->
+      <img class="layer flame on" src="assets-lookdev/fx-flame-02.webp?v=w1" alt="">
+      <img class="layer flame" src="assets-lookdev/fx-flame-03.webp?v=w1" alt="">
+      <img class="layer flame" src="assets-lookdev/fx-flame-04.webp?v=w1" alt="">
+      <img class="layer" src="assets-lookdev/overlay-hearth-grate.webp?v=w1" alt="">
+      <img class="layer" src="assets-lookdev/shadow-write.webp?v=w1" alt="">
+      <!-- Everything cut out and laid over the backdrop — COCOMO and the things on the desk —
+           shares one wrapper, so it casts one shadow on the picture behind (see .cutout). -->
+      <div class="layer cutout" id="w-cut">
+      <!-- Back to front: the desk things, then the pencil arm — the lowest part of COCOMO, so
+           the body, cape and head all cover its shoulder end and it cannot poke through them
+           as it moves — then the rest. The ink lies under the pencil.
+           .w-lean layers share one transform about the floor pivot (870,915). -->
+      <img class="layer" src="assets-lookdev/prop-paper.webp?v=w1" alt="">
+      <img class="layer" src="assets-lookdev/prop-envelope-desk.webp?v=w1" alt="">
+      <svg class="layer" id="ink" viewBox="0 0 1536 1024" aria-hidden="true"></svg>
+      <img class="layer" id="w-arm-pencil" src="assets-lookdev/char-write-arm-pencil.webp?v=w1" alt="">
+      <img class="layer w-lean" src="assets-lookdev/char-write-body.webp?v=w1" alt="">
+      <img class="layer w-lean" src="assets-lookdev/char-write-cape.webp?v=w1" alt="">
+      <img class="layer" id="w-arm-hold" src="assets-lookdev/char-write-arm-hold.webp?v=w1" alt="">
+      <div class="layer w-lean">
+        <!-- Head, hat and eyes share this parent, pivoting at (794,528). -->
+        <div class="layer" id="w-head">
+          <img class="layer" src="assets-lookdev/char-write-head.webp?v=w1" alt="">
+          <img class="layer" src="assets-lookdev/char-write-hat.webp?v=w1" alt="">
+          <img class="layer eyes-open" src="assets-lookdev/char-write-eyes-open.webp?v=w1" alt="">
+          <img class="layer eyes-closed" src="assets-lookdev/char-write-eyes-closed.webp?v=w1" alt="">
+        </div>
+      </div>
+      </div>
+    </div>
+    </div>
+      <div class="layer page-back"></div>
+      <div class="layer page-dim" id="cabin-dim"></div>
+    </div>
+
+    <div class="layer page-shade" id="cover-shade"></div>
+
+    <!-- Cover: the front of the closed card. Tapping it turns it open and starts the story. -->
+    <button class="layer sheet page" id="cover" type="button" data-i18n-label="coverHint">
+      <!-- The cover: a spot illustration on the bare paper, the title foil-stamped above it. -->
+      <span class="print cover-print">
+        <img class="layer" src="assets-lookdev/cover-art.webp?v=w2" alt="">
+        <span class="cover-text">
+          <span class="cover-title foil" data-i18n="cardTitle"></span>
+          <span class="cover-from" data-i18n="coverFrom"></span>
+        </span>
+      </span>
+      <span class="layer page-back"></span>
+      <span class="layer page-dim" id="cover-dim"></span>
+    </button>
+
+    <!-- The light on the paper under the pointer. -->
+    <div class="layer" id="gloss"></div>
+  </div>
+
+  <!-- Shown on the table until every layer is decoded (style.css hides it once the stage is ready). -->
+  <p id="loader" role="status"><span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="loading"></span></p>
+
+  <p id="cover-hint" data-i18n="coverHint"></p>
+  <!-- Upright phones only (style.css): the card is small there, so suggest turning the phone. -->
+  <p id="rotate-hint">
+    <svg class="rotate-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>
+    <span data-i18n="rotateHint"></span>
+  </p>
+
+  <button id="btn-music" class="pill" type="button" aria-pressed="true">♪</button>
+  <button id="btn-lang" class="pill" type="button"></button>
+  <button id="btn-pause" class="pill" type="button" aria-pressed="false" aria-label="Pause animation">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>
+      <path class="icon-play" d="M8 5l11 7-11 7z"/>
+    </svg>
+  </button>
+</main>
+<script src="name-code.js?v=n1"></script>
+<script src="sfx.js?v=s2"></script>
+<script src="main.js?v=flip17"></script>
+</body>
+</html>

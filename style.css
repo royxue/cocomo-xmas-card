@@ -1,0 +1,640 @@
+:root {
+  --ink: #382622;
+  --cream: #fffaf2;
+  --paper: #fbf4e6;
+  --paper-back: #f3e9d6;
+  --berry: #ad5c58;
+  --font-en: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-ja: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --hand-en: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --hand-ja: "Klee One", "Hiragino Maru Gothic ProN", "Zen Maru Gothic", sans-serif;
+  /* Paper grain: brown specks, tiled. Laid over paper and, multiplied, over the printed art. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .23  0 0 0 0 .15  .42 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The card (one page) is 3:2 and leaves the table showing all round it. */
+  --card-w: min(84vw, 121vh);
+}
+@supports (height: 1dvh) { :root { --card-w: min(84vw, 121dvh); } }
+/* Upright phones: the card takes nearly the full width. */
+@media (orientation: portrait) { :root { --card-w: 94vw; } }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #1a0d08;
+  overflow: hidden;
+}
+
+body { font-family: var(--font-en); font-weight: 500; color: var(--ink); }
+:lang(ja) body { font-family: var(--font-ja); font-weight: 700; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
+
+/* The table the card lies on. */
+#frame {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    var(--grain),
+    radial-gradient(120% 95% at 50% 32%, #6a4130 0%, #3a2117 52%, #1a0d08 100%);
+}
+
+/* One page of the card: 1536×1024 (3:2). Pages hinge on its left edge (the spine); the
+   left-hand page and a turning page reach outside it, so it must not clip.
+   main.js writes its transform: a slide to the right as the card opens, and a small tilt. */
+#stage {
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  opacity: 0;
+  transition: opacity .35s ease-out;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+}
+#stage[data-ready="true"] { opacity: 1; }
+
+/* While the layers load: three snow-white dots and a line of text on the table. It waits
+   half a second before showing, so a fast or cached load never flashes it. */
+#loader {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  font: 500 15px/1.2 "Fredoka", "Zen Maru Gothic", system-ui, sans-serif;
+  letter-spacing: .04em;
+  color: rgba(255, 244, 228, .78);
+  pointer-events: none;
+  opacity: 0;
+  animation: loader-in .4s ease-out .5s forwards;
+}
+#stage[data-ready="true"] ~ #loader { display: none; }
+.loader-dots { display: flex; gap: 10px; }
+.loader-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff4e4;
+  animation: loader-dot 1.2s ease-in-out infinite;
+}
+.loader-dots i:nth-child(2) { animation-delay: .15s; }
+.loader-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes loader-in { to { opacity: 1; } }
+@keyframes loader-dot {
+  0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-dots i { animation: none; opacity: .7; }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------- paper ---------- */
+.sheet {
+  isolation: isolate;   /* what is stacked on a page stays on that page */
+  background: var(--grain), var(--paper);
+  border-radius: 0 .9cqw .9cqw 0;
+  overflow: hidden;
+}
+/* The gutter: paper falls into shade toward the spine. */
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(60, 32, 18, .26), rgba(60, 32, 18, .07) 3%, rgba(60, 32, 18, 0) 9%);
+  pointer-events: none;
+}
+/* The bottom of the right-hand stack carries the card's thickness and its shadow on the table. */
+#page-letter {
+  overflow: visible;
+  box-shadow:
+    .1cqw .1cqw 0 #efe4d0, .2cqw .2cqw 0 #cdbda3, .3cqw .3cqw 0 #efe4d0, .4cqw .4cqw 0 #c4b397,
+    0 1.2cqw 1.6cqw rgba(0, 0, 0, .32), 0 3.2cqw 6cqw rgba(0, 0, 0, .46);
+}
+#leaf-left {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 100%;
+  height: 100%;
+  border-radius: .9cqw 0 0 .9cqw;
+  background: var(--grain), var(--paper-back);
+  box-shadow:
+    -.1cqw .1cqw 0 #efe4d0, -.2cqw .2cqw 0 #cdbda3,
+    0 1.2cqw 1.6cqw rgba(0, 0, 0, .32), 0 3.2cqw 6cqw rgba(0, 0, 0, .46);
+  visibility: hidden;
+  /* It stands 24° up off the table, hinged on the spine (see PAGE_REST in main.js). */
+  transform-origin: 100% 50%;
+  transform: perspective(400cqw) rotateY(24deg);
+}
+#leaf-left::after { transform: scaleX(-1); }
+/* Turned from the light, it sits a little in shade, deepest toward the fold. */
+#leaf-left::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to left, rgba(29, 16, 11, .30), rgba(29, 16, 11, .10) 35%, rgba(29, 16, 11, .05));
+}
+
+/* The picture printed on a page, inside a paper margin. Everything placed on the 1536×1024
+   canvas lives in here. */
+.print { position: absolute; inset: 3.6%; }
+/* Paper-cut depth: each cut-out piece stands a little off the backdrop and throws a soft
+   shadow on it, down and to the right of the light. */
+.cutout { filter: drop-shadow(.42cqw .55cqw .5cqw rgba(24, 10, 4, .42)); }
+#door.cutout, #door2.cutout { filter: drop-shadow(.6cqw .3cqw .6cqw rgba(24, 10, 4, .45)); }
+
+/* The picture is a print mounted on the card: it stands a sheet's thickness above the paper
+   (the pale lip down its right and lower edges) and throws a shadow on it, down and to the
+   right of the light. */
+.scene {
+  box-shadow:
+    .07cqw .08cqw 0 #efe6d4, .14cqw .16cqw 0 #cbbba0,
+    .35cqw .5cqw .5cqw rgba(24, 10, 4, .4), .9cqw 1.3cqw 1.8cqw rgba(24, 10, 4, .28);
+}
+.scene { overflow: hidden; border-radius: .35cqw; background: #1d100b; }
+/* Grain over the ink, so the picture sits in the paper rather than on a screen. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--grain);
+  mix-blend-mode: multiply;
+  opacity: .9;
+  /* light catching the print's upper-left edge, shade along the lower-right */
+  box-shadow: inset .1cqw .1cqw 0 rgba(255, 255, 255, .35), inset -.1cqw -.1cqw 0 rgba(30, 14, 8, .25);
+  pointer-events: none;
+}
+
+/* ---------- pages ----------
+   A page turns about the spine. main.js writes perspective(…) rotateY(−a) for a from 0 (flat
+   on the right) to 180° (flat on the left); past 90° its back shows. */
+.page { transform-origin: 0 50%; will-change: transform; }
+.page-back { background: var(--grain), var(--paper-back); opacity: 0; z-index: 6; }
+.page-dim { background: linear-gradient(to right, #1d100b, rgba(29, 16, 11, .45)); opacity: 0; z-index: 7; }
+/* The turning page's shadow on the page beneath, slid to the page's free edge. */
+.page-shade {
+  border-radius: 0 .9cqw .9cqw 0;
+  background: linear-gradient(to right, rgba(20, 9, 5, .6), rgba(20, 9, 5, 0) 20%);
+  opacity: 0;
+  visibility: hidden;
+  /* Only the part still over the page: the rest would fall on the table. */
+  clip-path: inset(0 var(--over, 0%) 0 0);
+}
+/* The lamp on the paper under the pointer. */
+#gloss {
+  --mx: .5; --my: .4;
+  border-radius: 0 .9cqw .9cqw 0;
+  background: radial-gradient(62cqw 48cqw at calc(var(--mx) * 100%) calc(var(--my) * 100%),
+    rgba(255, 250, 235, .17), rgba(255, 250, 235, .05) 48%, rgba(255, 250, 235, 0) 100%);
+  z-index: 8;
+}
+
+/* Window snow canvas covers only the glass bounds [108,24,417,383] of 1536×1024. */
+#snow-window {
+  position: absolute;
+  left: 7.03125%;
+  top: 2.34375%;
+  width: 20.1171875%;
+  height: 35.05859375%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Exclusive states: frames stay decoded, only one is shown. */
+.flame, .eyes-closed { visibility: hidden; }
+.flame.on { visibility: inherit; }
+.blink .eyes-open { visibility: hidden; }
+.blink .eyes-closed { visibility: inherit; }
+
+/* Pivots, as fractions of the 1536×1024 canvas. */
+.w-lean { transform-origin: 56.6406% 89.3555%; transform: var(--w-lean, none); }  /* floor 870,915 */
+#w-head { transform-origin: 51.6927% 51.5625%; }        /* headPivot 794,528 */
+#w-arm-pencil { transform-origin: 44.7917% 55.957%; }   /* armPencilRoot 688,573 */
+#k-char { transform-origin: 34.1797% 90.0391%; }        /* floor 525,922 */
+#k-head { transform-origin: 34.7656% 51.6602%; }        /* headPivot 534,529 */
+#k-arm-up { transform-origin: 21.9401% 55.957%; }       /* knockShoulder 337,573 */
+#k-arm-wave { transform-origin: 22.1354% 57.2266%; }    /* waveRoot 340,586 */
+#envelope { transform-origin: 36.0026% 64.4531%; }      /* sealedEnvelopeCenter 553,660 */
+#rider { transform-origin: 74.2839% 64.0625%; }         /* frontLip 1141,656 */
+#ride-clip { clip-path: inset(0 5.794% 0 0); }
+#door { transform-origin: 0 50%; }                      /* hinge on the left edge */
+
+#ink path.moi-ink {
+  fill: #5ec8ee;
+  stroke: none;
+}
+
+/* After the envelope is tapped, the held-envelope pose is replaced by the no-envelope wave figure. */
+#k-pose-wave { opacity: 0; visibility: hidden; }
+/* t115u — frontal offer figure (hidden until the door-offer beat) */
+#k-pose-offer { opacity: 0; visibility: hidden; }
+
+/* ---------- envelope prompt ---------- */
+#envelope-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  border-radius: .35cqw;
+  outline-offset: -4px;
+  cursor: pointer;
+  background: none;
+  pointer-events: auto;
+  display: none;
+}
+[data-state="wait"] #envelope-hit { display: block; }
+
+#hint {
+  position: absolute;
+  left: 33.85%;
+  top: 76.5%;
+  z-index: 6;
+  margin: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 2.3cqw;
+  font-weight: 700;
+  color: var(--ink);
+  -webkit-text-stroke: .5cqw var(--cream);
+  paint-order: stroke fill;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#moilang-offer {
+  position: absolute;
+  left: 33.85%;
+  top: 70.6%;
+  z-index: 6;
+  margin: 0;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45cqw;
+  white-space: nowrap;
+  font-size: 2cqw;
+  font-weight: 700;
+  color: var(--ink);
+  -webkit-text-stroke: .45cqw var(--cream);
+  paint-order: stroke fill;
+  opacity: 0;
+  pointer-events: none;
+}
+#moilang-offer .moilang-tag {
+  font-size: 1.25cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #2f6f8d;
+  -webkit-text-stroke: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--cream);
+  border-radius: 999px;
+  padding: 0.12em 0.55em;
+}
+
+/* ---------- the last page ----------
+   The doorway again, as the page before left it: door open, chassis parked. */
+#ride-clip2 { clip-path: inset(0 5.794% 0 0); }
+#door2 { transform-origin: 0 50%; transform: scale(.2419, 1.0485); }   /* open 76° */
+#f-char { transform-origin: 34.1797% 90.0391%; }        /* floor 525,922 */
+#f-pose-wave { opacity: 0; visibility: hidden; }
+#f-arm { transform-origin: 25.1736% 56.8034%; }         /* the raised arm's base 387,582 */
+
+/* ---------- the letter ----------
+   A sheet of writing paper folded in half, held a little askew. .letter-top lies flat;
+   .letter-bottom starts folded up over it (its back showing) and swings down about the crease. */
+#card {
+  position: absolute;
+  left: 53%;
+  top: 5.5%;
+  width: 42%;
+  z-index: 6;
+  rotate: 1.4deg;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: auto;
+}
+.letter {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.17;
+  filter: drop-shadow(0 .5cqw .6cqw rgba(30, 14, 8, .38));
+}
+.letter-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--grain), var(--paper);
+}
+.letter-top { top: 0; border-radius: .35cqw .35cqw 0 0; }
+.letter-bottom {
+  top: 50%;
+  border-radius: 0 0 .35cqw .35cqw;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.letter-face, .letter-backface { position: absolute; inset: 0; }
+.letter-backface { background: var(--grain), var(--paper-back); }
+/* The crease: a line of shade above it, a line of light below. */
+.letter-top::after, .letter-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.letter-top::after { background: linear-gradient(to top, rgba(60, 32, 18, .13), rgba(60, 32, 18, 0) 5%); }
+.letter-face::after { background: linear-gradient(to bottom, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 4%); }
+
+/* The same writing in both halves, each showing its own part. */
+.letter-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1cqw;
+  padding: 2.4cqw 3cqw 5.6cqw;
+  text-align: center;
+  font-family: var(--hand-en);
+  font-weight: 600;
+  color: #3b2f3a;
+}
+:lang(ja) .letter-body { font-family: var(--hand-ja); }
+.letter-face .letter-body { top: -100%; }
+
+.card-line {
+  margin: 0;
+  font-size: 3.15cqw;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+:lang(ja) .card-line { font-size: 2.15cqw; line-height: 1.5; }
+.card-title {
+  font-size: 5.6cqw;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--berry);
+  rotate: -2deg;
+}
+:lang(ja) .card-title { font-size: 3.5cqw; line-height: 1.2; }
+/* The salutation, only when the link names someone (see name-code.js). */
+.card-to { text-align: left; padding-left: 1.2cqw; overflow-wrap: anywhere; text-wrap: wrap; }
+.card-to[hidden] { display: none; }
+.card-to.long { font-size: 2.3cqw; }
+/* One more line on the sheet: the title goes on a single line to make room, and the
+   block is nudged so the fold still falls between two paragraphs. */
+.letter-body.has-to { padding-bottom: 4cqw; }
+.letter-body.has-to:has(.long) { gap: .75cqw; }
+.has-to .card-to { font-size: 2.8cqw; }
+.has-to .card-to.long { font-size: 2.1cqw; }
+.has-to .card-title { font-size: 4.7cqw; }
+:lang(ja) .letter-body.has-to { padding-bottom: 2.4cqw; gap: .8cqw; }
+:lang(ja) .has-to .card-to { font-size: 2.05cqw; }
+:lang(ja) .has-to .card-title { font-size: 3.3cqw; }
+:lang(ja) .has-to .card-to.long { font-size: 1.7cqw; }
+.card-sign { text-align: right; padding-right: 1.5cqw; color: var(--berry); font-weight: 700; }
+.nb { white-space: nowrap; }
+
+/* Moi Lang, as COCOMO wrote it in the cabin: official MoiGlyph paths, official words only. */
+.moilang {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+  margin-top: 0.4cqw;
+}
+.moilang-row {
+  display: block;
+  width: 62%;
+  max-width: 20cqw;
+  height: auto;
+}
+.moilang-kana-line {
+  margin: 0;
+  font-family: var(--hand-ja);
+  font-size: 1.5cqw;
+  letter-spacing: 0.08em;
+  color: #3a7fa0;
+  line-height: 1.2;
+}
+
+/* The stationery's printed footer: what the Moi Lang words mean, and where to read more. */
+.smallprint {
+  position: absolute;
+  left: 3cqw;
+  right: 3cqw;
+  bottom: 1.3cqw;
+  margin: 0;
+  padding-top: .6cqw;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  font-size: max(8px, 1.02cqw);
+  line-height: 1.4;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  opacity: 0;
+}
+.moilang-link { color: #2f6f8d; text-decoration: underline; text-underline-offset: 0.18em; white-space: nowrap; }
+.moilang-link:hover, .moilang-link:focus-visible { color: var(--berry); }
+
+#btn-replay {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1.4cqw);
+  translate: -50% 0;
+  min-height: max(32px, 3.2cqw);
+  padding: .2em 1.1em;
+  font-size: max(13px, 1.6cqw);
+  font-weight: 700;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 .25cqw .5cqw rgba(30, 14, 8, .4);
+  opacity: 0;
+  visibility: hidden;
+}
+#btn-replay:active { transform: translateY(1px); }
+
+/* ---------- cover ---------- */
+#cover {
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+  text-align: left;
+}
+#cover:focus-visible { outline: none; }
+#cover:focus-visible .cover-print { outline: .4cqw solid #f8bcc5; outline-offset: .5cqw; }
+/* The cover art is a spot illustration on white: multiplied onto the card so its white is
+   the paper itself. A fine double rule is stamped round it. */
+.cover-print {
+  inset: 3%;
+  border: .14cqw solid color-mix(in srgb, var(--berry) 75%, transparent);
+  border-radius: .5cqw;
+  box-shadow: inset 0 0 0 .45cqw transparent, inset 0 0 0 .55cqw color-mix(in srgb, var(--berry) 40%, transparent);
+}
+.cover-print img {
+  inset: auto 2% 2.5% 2%;
+  width: 96%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.cover-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1cqw;
+  text-align: center;
+}
+.cover-title { font-size: 8.2cqw; line-height: 1; font-weight: 700; white-space: nowrap; }
+:lang(ja) .cover-title { font-size: 6.2cqw; font-weight: 900; line-height: 1.15; }
+.cover-from { font-size: 2.1cqw; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+
+/* Foil lettering, pressed into the paper: a band of light crosses the letters at --mx (0–1),
+   which main.js moves with the pointer, or on its own when there is none. */
+.foil {
+  --mx: .5;
+  background: linear-gradient(105deg,
+    #8f3d3a 0%,
+    var(--berry) calc(var(--mx) * 100% - 24%),
+    #f3c3a0 calc(var(--mx) * 100% - 6%),
+    #fff1dc calc(var(--mx) * 100%),
+    #f3c3a0 calc(var(--mx) * 100% + 6%),
+    var(--berry) calc(var(--mx) * 100% + 24%),
+    #8f3d3a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 .08cqw 0 rgba(255, 255, 255, .85)) drop-shadow(0 -.06cqw 0 rgba(60, 32, 18, .28));
+}
+
+/* Under the shut card, on the table. */
+#cover-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--card-w) / 3 + 14px);
+  margin: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: clamp(13px, 1.5vw, 17px);
+  letter-spacing: .06em;
+  color: rgba(255, 244, 226, .78);
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+/* Suggest turning an upright phone: the card is landscape, so it is small that way up. */
+#rotate-hint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 10px);
+  margin: 0;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 86vw;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: rgba(255, 244, 226, .72);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #rotate-hint { display: flex; }
+}
+.rotate-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  animation: rotate-phone 2.8s ease-in-out infinite;
+}
+@keyframes rotate-phone {
+  0%, 25% { rotate: 0deg; }
+  55%, 85% { rotate: -90deg; }
+  100% { rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-icon { animation: none; rotate: -90deg; }
+}
+
+/* ---------- controls, on the table ---------- */
+.pill {
+  position: absolute;
+  top: 12px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 .7em;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 244, 226, .82);
+  opacity: .6;
+  transition: opacity .15s;
+}
+.pill:hover, .pill:focus-visible { opacity: 1; }
+#btn-music { left: 12px; }
+#btn-music[aria-pressed="false"] { text-decoration: line-through; opacity: .4; }
+#btn-pause { right: 12px; padding: 0; }
+#btn-pause[aria-pressed="true"] { opacity: 1; }
+#btn-lang { right: 58px; }
+#btn-pause svg { width: 56%; height: 56%; fill: var(--ink); }
+#btn-pause .icon-play { display: none; }
+#btn-pause[aria-pressed="true"] .icon-play { display: inline; }
+#btn-pause[aria-pressed="true"] .icon-pause { display: none; }
+
+/* Small cards (phones): the footer keeps only its link, so it cannot crowd the writing. */
+@container (max-width: 600px) {
+  .smallprint > span { display: none; }
+}
