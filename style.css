@@ -12,10 +12,9 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .23  0 0 0 0 .15  .42 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* The card (one page) is 3:2 and leaves the table showing all round it. */
   --card-w: min(84vw, 121vh);
+  --lu: 1cqw;   /* the letter's unit */
 }
 @supports (height: 1dvh) { :root { --card-w: min(84vw, 121dvh); } }
-/* Upright phones: the card takes nearly the full width. */
-@media (orientation: portrait) { :root { --card-w: 94vw; } }
 
 * { box-sizing: border-box; }
 
@@ -66,6 +65,7 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
   will-change: transform;
 }
 #stage[data-ready="true"] { opacity: 1; }
+[data-still] #stage, [data-still] #cover-hint { transition: none; }
 
 /* While the layers load: three snow-white dots and a line of text on the table. It waits
    half a second before showing, so a fast or cached load never flashes it. */
@@ -178,6 +178,9 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
     .35cqw .5cqw .5cqw rgba(24, 10, 4, .4), .9cqw 1.3cqw 1.8cqw rgba(24, 10, 4, .28);
 }
 .scene { overflow: hidden; border-radius: .35cqw; background: #1d100b; }
+/* The 1536×1024 canvas inside a picture. On the landscape card it is the picture; on the
+   portrait card the picture is a 3:4 window onto it and main.js slides it (the camera). */
+.cam { position: absolute; top: 0; left: 0; height: 100%; aspect-ratio: 3 / 2; will-change: transform; }
 /* Grain over the ink, so the picture sits in the paper rather than on a screen. */
 .scene::after {
   content: "";
@@ -244,6 +247,7 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
 #envelope { transform-origin: 36.0026% 64.4531%; }      /* sealedEnvelopeCenter 553,660 */
 #rider { transform-origin: 74.2839% 64.0625%; }         /* frontLip 1141,656 */
 #ride-clip { clip-path: inset(0 5.794% 0 0); }
+#ride, #ride-clip2 > .cutout { transform-origin: 74.2839% 85.9375%; }   /* where the chassis meets the snow 1141,880 */
 #door { transform-origin: 0 50%; }                      /* hinge on the left edge */
 
 #ink path.moi-ink {
@@ -348,7 +352,7 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1.17;
-  filter: drop-shadow(0 .5cqw .6cqw rgba(30, 14, 8, .38));
+  filter: drop-shadow(0 calc(.5 * var(--lu)) calc(.6 * var(--lu)) rgba(30, 14, 8, .38));
 }
 .letter-half {
   position: absolute;
@@ -358,10 +362,10 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
   overflow: hidden;
   background: var(--grain), var(--paper);
 }
-.letter-top { top: 0; border-radius: .35cqw .35cqw 0 0; }
+.letter-top { top: 0; border-radius: calc(.35 * var(--lu)) calc(.35 * var(--lu)) 0 0; }
 .letter-bottom {
   top: 50%;
-  border-radius: 0 0 .35cqw .35cqw;
+  border-radius: 0 0 calc(.35 * var(--lu)) calc(.35 * var(--lu));
   transform-origin: 50% 0;
   will-change: transform;
 }
@@ -387,8 +391,8 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.1cqw;
-  padding: 2.4cqw 3cqw 5.6cqw;
+  gap: calc(1.1 * var(--lu));
+  padding: calc(2.4 * var(--lu)) calc(3 * var(--lu)) calc(5.6 * var(--lu));
   text-align: center;
   font-family: var(--hand-en);
   font-weight: 600;
@@ -399,35 +403,35 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
 
 .card-line {
   margin: 0;
-  font-size: 3.15cqw;
+  font-size: calc(3.15 * var(--lu));
   line-height: 1.12;
   text-wrap: balance;
 }
-:lang(ja) .card-line { font-size: 2.15cqw; line-height: 1.5; }
+:lang(ja) .card-line { font-size: calc(2.15 * var(--lu)); line-height: 1.5; }
 .card-title {
-  font-size: 5.6cqw;
+  font-size: calc(5.6 * var(--lu));
   line-height: 1;
   font-weight: 700;
   color: var(--berry);
   rotate: -2deg;
 }
-:lang(ja) .card-title { font-size: 3.5cqw; line-height: 1.2; }
+:lang(ja) .card-title { font-size: calc(3.5 * var(--lu)); line-height: 1.2; }
 /* The salutation, only when the link names someone (see name-code.js). */
-.card-to { text-align: left; padding-left: 1.2cqw; overflow-wrap: anywhere; text-wrap: wrap; }
+.card-to { text-align: left; padding-left: calc(1.2 * var(--lu)); overflow-wrap: anywhere; text-wrap: wrap; }
 .card-to[hidden] { display: none; }
-.card-to.long { font-size: 2.3cqw; }
+.card-to.long { font-size: calc(2.3 * var(--lu)); }
 /* One more line on the sheet: the title goes on a single line to make room, and the
    block is nudged so the fold still falls between two paragraphs. */
-.letter-body.has-to { padding-bottom: 4cqw; }
-.letter-body.has-to:has(.long) { gap: .75cqw; }
-.has-to .card-to { font-size: 2.8cqw; }
-.has-to .card-to.long { font-size: 2.1cqw; }
-.has-to .card-title { font-size: 4.7cqw; }
-:lang(ja) .letter-body.has-to { padding-bottom: 2.4cqw; gap: .8cqw; }
-:lang(ja) .has-to .card-to { font-size: 2.05cqw; }
-:lang(ja) .has-to .card-title { font-size: 3.3cqw; }
-:lang(ja) .has-to .card-to.long { font-size: 1.7cqw; }
-.card-sign { text-align: right; padding-right: 1.5cqw; color: var(--berry); font-weight: 700; }
+.letter-body.has-to { padding-bottom: calc(4 * var(--lu)); }
+.letter-body.has-to:has(.long) { gap: calc(.75 * var(--lu)); }
+.has-to .card-to { font-size: calc(2.8 * var(--lu)); }
+.has-to .card-to.long { font-size: calc(2.1 * var(--lu)); }
+.has-to .card-title { font-size: calc(4.7 * var(--lu)); }
+:lang(ja) .letter-body.has-to { padding-bottom: calc(2.4 * var(--lu)); gap: calc(.8 * var(--lu)); }
+:lang(ja) .has-to .card-to { font-size: calc(2.05 * var(--lu)); }
+:lang(ja) .has-to .card-title { font-size: calc(3.3 * var(--lu)); }
+:lang(ja) .has-to .card-to.long { font-size: calc(1.7 * var(--lu)); }
+.card-sign { text-align: right; padding-right: calc(1.5 * var(--lu)); color: var(--berry); font-weight: 700; }
 .nb { white-space: nowrap; }
 
 /* Moi Lang, as COCOMO wrote it in the cabin: official MoiGlyph paths, official words only. */
@@ -435,19 +439,19 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3cqw;
-  margin-top: 0.4cqw;
+  gap: calc(0.3 * var(--lu));
+  margin-top: calc(0.4 * var(--lu));
 }
 .moilang-row {
   display: block;
   width: 62%;
-  max-width: 20cqw;
+  max-width: calc(20 * var(--lu));
   height: auto;
 }
 .moilang-kana-line {
   margin: 0;
   font-family: var(--hand-ja);
-  font-size: 1.5cqw;
+  font-size: calc(1.5 * var(--lu));
   letter-spacing: 0.08em;
   color: #3a7fa0;
   line-height: 1.2;
@@ -456,13 +460,13 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
 /* The stationery's printed footer: what the Moi Lang words mean, and where to read more. */
 .smallprint {
   position: absolute;
-  left: 3cqw;
-  right: 3cqw;
-  bottom: 1.3cqw;
+  left: calc(3 * var(--lu));
+  right: calc(3 * var(--lu));
+  bottom: calc(1.3 * var(--lu));
   margin: 0;
-  padding-top: .6cqw;
+  padding-top: calc(.6 * var(--lu));
   border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  font-size: max(8px, 1.02cqw);
+  font-size: max(8px, calc(1.02 * var(--lu)));
   line-height: 1.4;
   font-weight: 500;
   text-align: center;
@@ -476,17 +480,17 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
 #btn-replay {
   position: absolute;
   left: 50%;
-  top: calc(100% + 1.4cqw);
+  top: calc(100% + calc(1.4 * var(--lu)));
   translate: -50% 0;
-  min-height: max(32px, 3.2cqw);
+  min-height: max(32px, calc(3.2 * var(--lu)));
   padding: .2em 1.1em;
-  font-size: max(13px, 1.6cqw);
+  font-size: max(13px, calc(1.6 * var(--lu)));
   font-weight: 700;
   white-space: nowrap;
   border: 0;
   border-radius: 999px;
   background: var(--paper);
-  box-shadow: 0 .25cqw .5cqw rgba(30, 14, 8, .4);
+  box-shadow: 0 calc(.25 * var(--lu)) calc(.5 * var(--lu)) rgba(30, 14, 8, .4);
   opacity: 0;
   visibility: hidden;
 }
@@ -564,47 +568,6 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
   transition: opacity .3s;
 }
 
-/* Suggest turning an upright phone: the card is landscape, so it is small that way up. */
-#rotate-hint {
-  display: none;
-  position: absolute;
-  left: 50%;
-  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 10px);
-  margin: 0;
-  translate: -50% 0;
-  width: max-content;
-  max-width: 86vw;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  letter-spacing: .04em;
-  color: rgba(255, 244, 226, .72);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .4s;
-}
-@media (orientation: portrait) and (max-width: 600px) {
-  #rotate-hint { display: flex; }
-}
-.rotate-icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  animation: rotate-phone 2.8s ease-in-out infinite;
-}
-@keyframes rotate-phone {
-  0%, 25% { rotate: 0deg; }
-  55%, 85% { rotate: -90deg; }
-  100% { rotate: 0deg; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rotate-icon { animation: none; rotate: -90deg; }
-}
-
 /* ---------- controls, on the table ---------- */
 .pill {
   position: absolute;
@@ -638,3 +601,33 @@ button:focus-visible { outline: 3px solid #f8bcc5; outline-offset: 2px; }
 @container (max-width: 600px) {
   .smallprint > span { display: none; }
 }
+
+/* ---------- portrait card ----------
+   An upright phone gets an upright card: the page is 3:4 and each picture is a window half
+   the canvas wide, which main.js pans to follow the story (see CAM there). main.js sets
+   data-layout on <html>. The letter is twice the size and hangs below the card's lower edge. */
+[data-layout="portrait"] {
+  --card-w: min(90vw, (100vh - 150px) / 1.75);
+  --lu: 2cqw;
+}
+@supports (height: 1dvh) {
+  [data-layout="portrait"] { --card-w: min(90vw, (100dvh - 150px) / 1.75); }
+}
+[data-layout="portrait"] #stage { aspect-ratio: 3 / 4; }
+[data-layout="portrait"] .print { inset: 2.7% 3.6%; }
+[data-layout="portrait"] #cover-hint { top: calc(50% + var(--card-w) * 2 / 3 + 16px); font-size: 14px; }
+
+[data-layout="portrait"] .cover-print { inset: 2.25% 3%; }
+[data-layout="portrait"] .cover-print img { inset: auto 1% 9% 1%; width: 98%; }
+[data-layout="portrait"] .cover-text { top: 13%; gap: 3cqw; padding: 0 4cqw; }
+[data-layout="portrait"] .cover-title { font-size: 16.5cqw; line-height: .95; white-space: normal; text-wrap: balance; }
+[data-layout="portrait"]:lang(ja) .cover-title { font-size: 10.4cqw; white-space: nowrap; line-height: 1.3; }
+[data-layout="portrait"] .cover-from { font-size: 3.7cqw; }
+
+[data-layout="portrait"] #hint { left: 50%; top: 80%; font-size: 4.6cqw; -webkit-text-stroke-width: 1cqw; }
+[data-layout="portrait"] #moilang-offer { left: 50%; top: 73%; font-size: 4cqw; gap: .9cqw; -webkit-text-stroke-width: .9cqw; }
+[data-layout="portrait"] #moilang-offer .moilang-tag { font-size: 2.5cqw; -webkit-text-stroke-width: 0; }
+
+[data-layout="portrait"] #card { left: 7%; top: 60%; width: 86%; }
+[data-layout="portrait"] .smallprint > span { display: none; }
+[data-layout="portrait"] #btn-replay { font-size: 15px; min-height: 36px; top: calc(100% + 3cqw); }

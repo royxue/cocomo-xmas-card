@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;700&family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=flip19">
+<link rel="stylesheet" href="style.css?v=flip23">
 </head>
 <body>
 <main id="frame">
@@ -39,6 +39,7 @@
     <div class="layer sheet" id="page-letter">
     <div class="print">
     <div class="layer scene" id="porch2">
+    <div class="cam" id="cam-porch2">
       <img class="layer" src="assets-lookdev/bg-door.webp?v=w1" alt="">
       <canvas class="layer" id="snow-door2" width="1536" height="1024" aria-hidden="true"></canvas>
       <div class="layer" id="ride-clip2">
@@ -59,6 +60,7 @@
           <img class="layer" id="f-arm" src="assets-lookdev/char-wave-figure-arm.webp?v=w1" alt="">
         </div>
       </div>
+    </div>
     </div>
 
       <!-- Covers the whole picture while the envelope is on offer: a tap anywhere opens it. -->
@@ -107,6 +109,7 @@
     <div class="layer sheet page" id="page-porch">
     <div class="print">
     <div class="layer scene" id="porch">
+    <div class="cam" id="cam-porch">
       <img class="layer" src="assets-lookdev/bg-door.webp?v=w1" alt="">
       <canvas class="layer" id="snow-door" width="1536" height="1024" aria-hidden="true"></canvas>
       <!-- Clipped at the inner edge of the right door post (x=1447) so the chassis arrives from behind it. -->
@@ -146,6 +149,7 @@
       </div>
     </div>
     </div>
+    </div>
       <div class="layer page-back"></div>
       <div class="layer page-dim" id="porch-dim"></div>
     </div>
@@ -157,6 +161,7 @@
     <div class="layer sheet page" id="page-cabin">
     <div class="print">
     <div class="layer scene" id="cabin">
+    <div class="cam" id="cam-cabin">
       <img class="layer" src="assets-lookdev/bg-cabin.webp?v=w1" alt="">
       <canvas class="snow" id="snow-window" width="618" height="718" aria-hidden="true"></canvas>
       <img class="layer" id="glow" src="assets-lookdev/overlay-warm-glow.webp?v=w1" alt="">
@@ -194,6 +199,7 @@
       </div>
     </div>
     </div>
+    </div>
       <div class="layer page-back"></div>
       <div class="layer page-dim" id="cabin-dim"></div>
     </div>
@@ -222,11 +228,6 @@
   <p id="loader" role="status"><span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="loading"></span></p>
 
   <p id="cover-hint" data-i18n="coverHint"></p>
-  <!-- Upright phones only (style.css): the card is small there, so suggest turning the phone. -->
-  <p id="rotate-hint">
-    <svg class="rotate-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>
-    <span data-i18n="rotateHint"></span>
-  </p>
 
   <button id="btn-music" class="pill" type="button" aria-pressed="true">♪</button>
   <button id="btn-lang" class="pill" type="button"></button>
@@ -239,6 +240,6 @@
 </main>
 <script src="name-code.js?v=n1"></script>
 <script src="sfx.js?v=s2"></script>
-<script src="main.js?v=flip17"></script>
+<script src="main.js?v=flip21"></script>
 </body>
 </html>

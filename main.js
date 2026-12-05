@@ -41,7 +41,6 @@
       coverFrom: 'A Christmas card from COCOMO',
       coverHint: 'Tap to open',
       loading: 'Opening your card…',
-      rotateHint: 'Turn your phone sideways for a bigger card',
       langSwitch: '日本語',
       music: 'Music',
       moilangNote: 'Moi Lang — COCOMO’s own language. kokomo! welcome home · rimi~ thanks · pomo! happy',
@@ -58,7 +57,6 @@
       coverFrom: 'COCOMOからのクリスマスカード',
       coverHint: 'タップしてひらく',
       loading: 'カードを準備中…',
-      rotateHint: 'スマホを横にすると大きく見られます',
       langSwitch: 'English',
       music: '音楽',
       moilangNote: 'Moi Lang — COCOMO のことば。ここも！おかえり · りみ〜ありがとう · ぽも！うれしい',
@@ -594,9 +592,11 @@
     fOffer: $('#f-pose-offer'), fWave: $('#f-pose-wave'), fArm: $('#f-arm'),
     cabinBack: $('#page-cabin > .page-back'), cabinDim: $('#cabin-dim'), flipShade: $('#flip-shade'),
     cover: $('#cover'), coverBack: $('#cover > .page-back'), coverDim: $('#cover-dim'),
-    coverShade: $('#cover-shade'), coverHint: $('#cover-hint'), rotateHint: $('#rotate-hint'), gloss: $('#gloss'),
+    coverShade: $('#cover-shade'), coverHint: $('#cover-hint'), gloss: $('#gloss'),
     foils: $$('.foil'), flap: $('#letter-flap'), flapBack: $('#letter-backface'),
     smallprint: $('#smallprint'), frame: $('#frame'),
+    ride2: $('#ride-clip2 > .cutout'),
+    camCabin: $('#cam-cabin'), camPorch: $('#cam-porch'), camPorch2: $('#cam-porch2'),
     wHead: $('#w-head'), wArm: $('#w-arm-pencil'),
     ride: $('#ride'), rider: $('#rider'), kShadow: $('#k-shadow'), door: $('#door'),
     kChar: $('#k-char'), kHead: $('#k-head'), envelope: $('#envelope'),
@@ -617,8 +617,38 @@
 
   const frozenAt = params.has('t') ? Math.max(0, parseFloat(params.get('t')) || 0) : null;
   const forceBlink = params.get('blink') === '1';
+  // A frozen frame (?t=) is for stills: nothing fades in, so a screenshot is never mid-fade.
+  if (frozenAt !== null) document.documentElement.dataset.still = '';
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const reducedMotion = () => params.get('rm') === '1' || motionQuery.matches;
+
+  // ---------- layout ----------
+  // An upright window gets the portrait card (style.css, [data-layout="portrait"]): the page is
+  // 3:4 and each picture shows a 768-px-wide part of the 1536-px canvas. ?layout= forces one.
+  const portraitQuery = matchMedia('(max-aspect-ratio: 4/5)');
+  const forcedLayout = ['portrait', 'landscape'].includes(params.get('layout')) ? params.get('layout') : null;
+  let portrait = false;
+  function setLayout() {
+    portrait = forcedLayout ? forcedLayout === 'portrait' : portraitQuery.matches;
+    document.documentElement.dataset.layout = portrait ? 'portrait' : 'landscape';
+  }
+  setLayout();
+  // The camera: the canvas x at the left edge of the portrait picture, per page.
+  const CAM = {
+    cabin: 392,                         // the pencil on the paper … COCOMO … the tree
+    // The doorway: on the chassis as it glides in, across with COCOMO to the door for the
+    // knock, then centred on COCOMO as the door opens.
+    porch: track([
+      [T.ride, 768], [T.dismount - 0.2, 768], [T.dismount + 1.5, 40, easeInOut],
+      [T.door + 0.1, 40], [T.door + 1.3, 141, easeInOut],
+    ]),
+    letter: 141,                        // COCOMO in the middle
+    RIDE_SCALE: 0.8,                    // the chassis and its rider are drawn large: smaller in the narrow picture
+    LETTER_LIFT: 0.15,                  // the card moves up by this share of its height for the letter
+  };
+  const forcedCam = params.has('cam') ? parseFloat(params.get('cam')) || 0 : null;
+  const rideScale = () => (portrait ? ` scale(${CAM.RIDE_SCALE})` : '');
+  const camShift = (x) => (portrait ? `translateX(${px(-(forcedCam ?? x))})` : 'none');
 
   // ---------- state ----------
   let story = frozenAt ?? 0;
@@ -738,12 +768,14 @@
     // there is never a frame with no left-hand page: that gap showed as a flash.
     show(el.leafLeft, Math.min(1, Math.max(0, (openK - 0.8) / (PAGE_MELT - 0.8))));
     el.coverHint.style.opacity = coverOpen === 0 && !coverDir ? '1' : '0';
-    // The turn-your-phone hint: before the card is opened, and again once the letter is out
-    // (the one place the small card is hard to read). Never over the story itself.
-    el.rotateHint.style.opacity = (coverOpen === 0 && !coverDir) || (opened && o > 2.2) ? '1' : '0';
 
     // The card slides right as it opens and tips a little toward the pointer.
-    stage.style.transform = `translateX(${(slide * openK).toFixed(2)}px) `
+    const lift = portrait && o >= 0 ? -CAM.LETTER_LIFT * stage.offsetHeight * tr.letter(o) * openK : 0;
+    el.camCabin.style.transform = camShift(CAM.cabin);
+    el.camPorch.style.transform = camShift(CAM.porch(s));
+    el.camPorch2.style.transform = camShift(CAM.letter);
+    el.ride2.style.transform = rideScale() || 'none';
+    stage.style.transform = `translate(${(slide * openK).toFixed(2)}px, ${lift.toFixed(2)}px) `
       + `perspective(${(cardW * 2.6).toFixed(0)}px) rotateX(${(CARD_LEAN + tiltX).toFixed(3)}deg) rotateY(${tiltY.toFixed(3)}deg)`;
 
     // The lamp on the paper and the light on the foil follow the pointer, or wander without one.
@@ -815,7 +847,7 @@
     // ----- doorway -----
     el.porch.classList.toggle('blink', closed);
 
-    el.ride.style.transform = `translateX(${px(tr.rideX(s))})`;
+    el.ride.style.transform = `translateX(${px(tr.rideX(s))})${rideScale()}`;
     show(el.rider, tr.riderAlpha(s));
     el.rider.style.transform = `rotate(${tr.riderLean(s).toFixed(3)}deg) scaleY(${(1 + breath).toFixed(5)})`;
 
@@ -970,7 +1002,9 @@
     pointer.vy = e.clientY / innerHeight * 2 - 1;
   });
   document.documentElement.addEventListener('pointerleave', () => { pointer.on = false; });
-  window.addEventListener('resize', () => { measure(); if (!shouldRun()) render(atRest()); });
+  const relayout = () => { setLayout(); measure(); if (!shouldRun()) render(atRest()); };
+  window.addEventListener('resize', relayout);
+  portraitQuery.addEventListener('change', relayout);
   el.hit.addEventListener('click', openEnvelope);
   el.replay.addEventListener('click', replay);
   $('#btn-music').addEventListener('click', (e) => {
